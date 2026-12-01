@@ -579,11 +579,13 @@ onMounted(() => {
 
               <div v-if="getEmbedUrl(block.videoUrl)" class="mb-2 aspect-video w-full overflow-hidden rounded-xl border border-silver/30 bg-black shadow-md">
                 <iframe
-                  :src="getEmbedUrl(block.videoUrl)"
-                  class="h-full w-full"
-                  frameborder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowfullscreen>
+                    :src="getEmbedUrl(block.videoUrl)"
+                    class="w-full h-full"
+                    title="Film do lekcji"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
                 </iframe>
               </div>
 
