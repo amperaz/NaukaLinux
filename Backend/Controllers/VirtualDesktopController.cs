@@ -17,17 +17,20 @@ public class VirtualDesktopController : ControllerBase
     private const string DesktopCookieName = "nl_desktop";
 
     private readonly DesktopSessionStore _sessions;
+    private readonly IDockerCli _docker;
     private readonly IConfiguration _configuration;
     private readonly ILogger<VirtualDesktopController> _logger;
     private readonly IWebHostEnvironment _env;
 
     public VirtualDesktopController(
         DesktopSessionStore sessions,
+        IDockerCli docker,
         IConfiguration configuration,
         ILogger<VirtualDesktopController> logger,
         IWebHostEnvironment env)
     {
         _sessions = sessions;
+        _docker = docker;
         _configuration = configuration;
         _logger = logger;
         _env = env;
@@ -68,7 +71,7 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
 
             // Sesja minęła, ale sprzątacz jeszcze jej nie usunął
             if (_sessions.TryRemove(existing))
-                await DockerCli.RemoveContainerAsync(existing.ContainerId, cancellationToken);
+                await _docker.RemoveContainerAsync(existing.ContainerId, cancellationToken);
         }
 
         var slot = Enumerable.Range(1, MaxContainers).FirstOrDefault(s => !_sessions.IsSlotTaken(s));
@@ -91,7 +94,7 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
             var containerName = $"lab-uczen-{slot}";
 
             // Pozostałość po poprzednim uruchomieniu o tej samej nazwie - usuwamy, żeby docker run nie wywalił się na konflikcie.
-            await DockerCli.RemoveContainerAsync(containerName, cancellationToken);
+            await _docker.RemoveContainerAsync(containerName, cancellationToken);
 
             List<string> arguments =
             [
@@ -120,7 +123,7 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
                 Image
             ];
 
-            var (exitCode, output, error) = await DockerCli.RunAsync(arguments, cancellationToken);
+            var (exitCode, output, error) = await _docker.RunAsync(arguments, cancellationToken);
             if (exitCode != 0 || string.IsNullOrEmpty(output))
             {
                 _logger.LogError("docker run zakończył się kodem {ExitCode}: {DockerError}", exitCode, error);
@@ -167,7 +170,7 @@ return Ok(ToResponse(session));
         if (!_sessions.TryRemoveByUser(userId, out var session))
             return Ok(new { Message = "Brak aktywnego kontenera." });
 
-        var (exitCode, _, error) = await DockerCli.RemoveContainerAsync(session.ContainerId, cancellationToken);
+        var (exitCode, _, error) = await _docker.RemoveContainerAsync(session.ContainerId, cancellationToken);
         if (exitCode != 0)
             _logger.LogWarning("Nie udało się usunąć kontenera {ContainerName}: {DockerError}", session.ContainerName, error);
 

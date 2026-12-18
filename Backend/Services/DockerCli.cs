@@ -2,6 +2,35 @@ using System.Diagnostics;
 
 namespace Backend.Service;
 
+/// <summary>
+/// Polecenia docker przez interfejs - kontroler i sprzątacz dostają go przez DI,
+/// a w testach zastępuje go atrapa (Moq), więc logikę da się sprawdzić bez silnika Docker.
+/// </summary>
+public interface IDockerCli
+{
+    Task<(int ExitCode, string Output, string Error)> RunAsync(
+        IEnumerable<string> arguments,
+        CancellationToken cancellationToken = default);
+
+    Task<(int ExitCode, string Output, string Error)> RemoveContainerAsync(
+        string containerId,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>Implementacja produkcyjna - woła statyczne <see cref="DockerCli"/>.</summary>
+public sealed class DockerCliService : IDockerCli
+{
+    public Task<(int ExitCode, string Output, string Error)> RunAsync(
+        IEnumerable<string> arguments,
+        CancellationToken cancellationToken = default) =>
+        DockerCli.RunAsync(arguments, cancellationToken);
+
+    public Task<(int ExitCode, string Output, string Error)> RemoveContainerAsync(
+        string containerId,
+        CancellationToken cancellationToken = default) =>
+        DockerCli.RemoveContainerAsync(containerId, cancellationToken);
+}
+
 public static class DockerCli
 {
     public static async Task<(int ExitCode, string Output, string Error)> RunAsync(

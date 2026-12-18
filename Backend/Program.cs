@@ -89,6 +89,7 @@ builder.Services.AddRateLimiter(options =>
 
 // Wirtualne pulpity 
 builder.Services.AddSingleton<DesktopSessionStore>();
+builder.Services.AddSingleton<IDockerCli, DockerCliService>(); // docker przez interfejs - w testach podmieniany na atrapę
 builder.Services.AddHostedService<ContainerHeartBeatCleanUpService>();
 
 // Cloudflare Turnstile (CAPTCHA przy logowaniu i rejestracji) ---
@@ -132,3 +133,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Publiczna klasa Program - potrzebna testom API (WebApplicationFactory<Program>).
+public partial class Program { }
