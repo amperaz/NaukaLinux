@@ -9,10 +9,8 @@ using Moq.Protected;
 
 namespace Backend.UnitTests;
 
-/// <summary>
 /// Weryfikacja CAPTCHA po stronie serwera. Sama usługa Cloudflare nie jest testowana -
 /// jej odpowiedzi są symulowane atrapą HttpMessageHandler, sprawdzamy reakcję naszego kodu.
-/// </summary>
 public class TurnstileServiceTests
 {
     private static TurnstileService CreateService(

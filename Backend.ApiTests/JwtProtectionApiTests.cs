@@ -4,7 +4,7 @@ using Backend.ApiTests.Infrastructure;
 
 namespace Backend.ApiTests;
 
-/// <summary>Chronione zasoby odrzucają żądania bez ważnego tokenu JWT i pilnują ról.</summary>
+///  Chronione zasoby odrzucają żądania bez ważnego tokenu JWT i pilnują ról.
 public class JwtProtectionApiTests : IClassFixture<NaukaLinuxApiFactory>
 {
     private const string ProtectedUrl = "/api/virtualdesktop/current";

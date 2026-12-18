@@ -4,7 +4,7 @@ using Backend.Validation;
 
 namespace Backend.UnitTests;
 
-/// <summary>Walidacja kursu przed publikacją (CourseValidator).</summary>
+/// Walidacja kursu przed publikacją (CourseValidator)
 public class CourseValidatorTests
 {
     private static CreateQuizOptionDto Option(string text, bool isCorrect) => new() { OptionText = text, IsCorrect = isCorrect };

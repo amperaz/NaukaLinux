@@ -4,11 +4,9 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace Backend.ApiTests.Infrastructure;
 
-/// <summary>
 /// Serwer testowy nie ustawia adresu IP klienta, więc wszystkie żądania trafiałyby do jednej
 /// puli limitu "auth" (10 żądań/min). Ten filtr nadaje każdemu żądaniu losowy adres IP,
 /// a test limitu może wymusić stały adres nagłówkiem <see cref="HeaderName"/>.
-/// </summary>
 public sealed class TestClientIpStartupFilter : IStartupFilter
 {
     public const string HeaderName = "X-Test-Client-Ip";

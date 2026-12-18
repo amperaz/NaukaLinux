@@ -2,7 +2,7 @@ using Backend.Models;
 
 namespace Backend.ApiTests.Infrastructure;
 
-/// <summary>Identyfikatory przygotowanego kursu, potrzebne w testach.</summary>
+/// Identyfikatory przygotowanego kursu, potrzebne w testach.
 public sealed record SeededCourse(
     int CourseId,
     string Title,
@@ -13,11 +13,9 @@ public sealed record SeededCourse(
 
 public static class TestData
 {
-    /// <summary>
     /// Kurs: 1 moduł, 2 lekcje (OrderIndex 1 i 2).
     /// Lekcja 1: pytanie wielokrotnego wyboru (ls = dobrze, cd = źle) i pytanie tekstowe (pwd).
     /// Lekcja 2: sam tekst. Razem 2 pytania = maksymalnie 20 punktów.
-    /// </summary>
     public static Task<SeededCourse> SeedCourseAsync(NaukaLinuxApiFactory factory, int mentorId, bool published = true) =>
         factory.WithDbAsync(async db =>
         {

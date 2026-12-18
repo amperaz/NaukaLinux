@@ -5,10 +5,9 @@ using Moq;
 
 namespace Backend.UnitTests;
 
-/// <summary>
 /// Automatyczne usuwanie pulpitów (ContainerHeartBeatCleanUpService):
 /// po 2 min bez heartbeatu oraz po upływie limitu czasu sesji (60 min).
-/// </summary>
+
 public class ContainerCleanupTests
 {
     private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(2);

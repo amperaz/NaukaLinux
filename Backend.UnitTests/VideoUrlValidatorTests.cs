@@ -2,7 +2,7 @@ using Backend.Validation;
 
 namespace Backend.UnitTests;
 
-/// <summary>Walidacja i normalizacja linków do filmów (tylko YouTube).</summary>
+/// Walidacja i normalizacja linków do filmów (tylko YouTube).
 public class VideoUrlValidatorTests
 {
     private const string Embed = "https://www.youtube.com/embed/dQw4w9WgXcQ";

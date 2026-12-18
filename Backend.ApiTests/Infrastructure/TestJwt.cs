@@ -5,10 +5,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Backend.ApiTests.Infrastructure;
 
-/// <summary>
+
 /// Tworzy tokeny JWT dokładnie tak jak AuthController.CreateToken.
 /// Parametry pozwalają zbudować tokeny celowo błędne (zły klucz, wystawca, odbiorca, wygasłe).
-/// </summary>
+
 public static class TestJwt
 {
     public static string Create(

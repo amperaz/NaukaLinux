@@ -3,7 +3,7 @@ using Backend.Validation;
 
 namespace Backend.UnitTests;
 
-/// <summary>Polityka haseł przy rejestracji i resecie hasła (PasswordPolicyAttribute).</summary>
+/// Polityka haseł przy rejestracji i resecie hasła (PasswordPolicyAttribute).
 public class PasswordPolicyAttributeTests
 {
     private static ValidationResult? Validate(object? value) =>

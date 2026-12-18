@@ -17,20 +17,17 @@ public class VirtualDesktopController : ControllerBase
     private const string DesktopCookieName = "nl_desktop";
 
     private readonly DesktopSessionStore _sessions;
-    private readonly IDockerCli _docker;
     private readonly IConfiguration _configuration;
     private readonly ILogger<VirtualDesktopController> _logger;
     private readonly IWebHostEnvironment _env;
 
     public VirtualDesktopController(
         DesktopSessionStore sessions,
-        IDockerCli docker,
         IConfiguration configuration,
         ILogger<VirtualDesktopController> logger,
         IWebHostEnvironment env)
     {
         _sessions = sessions;
-        _docker = docker;
         _configuration = configuration;
         _logger = logger;
         _env = env;
@@ -40,6 +37,10 @@ public class VirtualDesktopController : ControllerBase
     private string Network => _configuration["Desktop:Network"] ?? "kursanci";
     private int MaxContainers => _configuration.GetValue("Desktop:MaxContainers", 5);
     private int MaxSessionMinutes => _configuration.GetValue("Desktop:MaxSessionMinutes", 60);
+    // Limit miejsca dla jednego kursanta, razem ok. 5 GB.
+    // RootSize = system plików kontenera (wszystko poza /config), ConfigSize = katalog domowy /config.
+    private string RootSize => _configuration["Desktop:RootSize"] ?? "2G";
+    private string ConfigSize => _configuration["Desktop:ConfigSize"] ?? "3G";
     private string ConnectionUrlTemplate => _configuration["Desktop:ConnectionUrlTemplate"] ?? "/desktop/{port}/";
 
     [HttpGet("current")]
@@ -71,7 +72,7 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
 
             // Sesja minęła, ale sprzątacz jeszcze jej nie usunął
             if (_sessions.TryRemove(existing))
-                await _docker.RemoveContainerAsync(existing.ContainerId, cancellationToken);
+                await RemoveDesktopContainerAsync(existing.ContainerId, cancellationToken);
         }
 
         var slot = Enumerable.Range(1, MaxContainers).FirstOrDefault(s => !_sessions.IsSlotTaken(s));
@@ -94,7 +95,7 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
             var containerName = $"lab-uczen-{slot}";
 
             // Pozostałość po poprzednim uruchomieniu o tej samej nazwie - usuwamy, żeby docker run nie wywalił się na konflikcie.
-            await _docker.RemoveContainerAsync(containerName, cancellationToken);
+            await RemoveDesktopContainerAsync(containerName, cancellationToken);
 
             List<string> arguments =
             [
@@ -106,7 +107,13 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
                 "--label", $"naukalinux.user={userId}",
                 "--dns", "1.1.1.3", "--dns", "1.0.0.3",
                 "-p", $"127.0.0.1:{port}:3000",
-                "--memory=1g", "--memory-swap=1g", "--cpus=1", "--pids-limit=2000", "--shm-size=512m","--storage-opt", "size=5G",
+                "--memory=1g", "--memory-swap=1g", "--cpus=1", "--pids-limit=2000", "--shm-size=512m",
+                // Limit miejsca na system plików kontenera (XFS + pquota pod /var/lib/docker).
+                "--storage-opt", $"size={RootSize}",
+                // Obraz webtop ma VOLUME /config, więc bez tej linii dom kursanta trafia do woluminu BEZ limitu.
+                // Tu /config dostaje własny wolumin z limitem (XFS project quota). Zawartość /config z obrazu
+                // (np. Desktop/Zadania) kopiuje się do niego przy starcie. Wolumin znika razem z kontenerem.
+                "--mount", $"type=volume,dst=/config,volume-opt=size={ConfigSize}",
                 "--cap-drop=NET_RAW", "--cap-drop=MKNOD",
                 "--cap-drop=SYS_ADMIN", "--cap-drop=SYS_MODULE", "--cap-drop=SYS_BOOT", "--cap-drop=SYS_TIME",
                 "-v", "/var/lib/lxcfs/proc/cpuinfo:/proc/cpuinfo:ro",
@@ -123,7 +130,7 @@ public async Task<IActionResult> StartDesktop(CancellationToken cancellationToke
                 Image
             ];
 
-            var (exitCode, output, error) = await _docker.RunAsync(arguments, cancellationToken);
+            var (exitCode, output, error) = await DockerCli.RunAsync(arguments, cancellationToken);
             if (exitCode != 0 || string.IsNullOrEmpty(output))
             {
                 _logger.LogError("docker run zakończył się kodem {ExitCode}: {DockerError}", exitCode, error);
@@ -170,7 +177,7 @@ return Ok(ToResponse(session));
         if (!_sessions.TryRemoveByUser(userId, out var session))
             return Ok(new { Message = "Brak aktywnego kontenera." });
 
-        var (exitCode, _, error) = await _docker.RemoveContainerAsync(session.ContainerId, cancellationToken);
+        var (exitCode, _, error) = await RemoveDesktopContainerAsync(session.ContainerId, cancellationToken);
         if (exitCode != 0)
             _logger.LogWarning("Nie udało się usunąć kontenera {ContainerName}: {DockerError}", session.ContainerName, error);
 
@@ -237,4 +244,12 @@ return Ok(ToResponse(session));
 
     private bool TryGetUserId(out int userId) =>
         int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+
+    /// <summary>
+    /// Usuwa kontener RAZEM z jego anonimowymi woluminami (-v), czyli z /config kursanta.
+    /// Bez -v wolumin zostaje na dysku po każdym zamknięciu pulpitu.
+    /// </summary>
+    private static Task<(int ExitCode, string Output, string Error)> RemoveDesktopContainerAsync(
+        string nameOrId, CancellationToken cancellationToken) =>
+        DockerCli.RunAsync(["rm", "-f", "-v", nameOrId], cancellationToken);
 }

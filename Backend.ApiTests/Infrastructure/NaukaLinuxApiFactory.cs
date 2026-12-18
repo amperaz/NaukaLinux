@@ -16,14 +16,12 @@ using Moq;
 
 namespace Backend.ApiTests.Infrastructure;
 
-/// <summary>
 /// Uruchamia prawdziwy backend (Program.cs, kontrolery, JWT, rate limiting, walidacja) w pamięci.
 /// Podmieniane są tylko zależności zewnętrzne:
 ///  - PostgreSQL  -> SQLite w pamięci (czysta baza dla każdej klasy testów),
 ///  - Resend      -> atrapa IEmailService (linki z maili są przechwytywane),
 ///  - Cloudflare  -> atrapa ITurnstileService,
 ///  - Docker      -> atrapa IDockerCli.
-/// </summary>
 public class NaukaLinuxApiFactory : WebApplicationFactory<Program>
 {
     public const string JwtKey = "klucz-testowy-NaukaLinux-do-testow-api-0123456789";
@@ -40,10 +38,10 @@ public class NaukaLinuxApiFactory : WebApplicationFactory<Program>
     public Mock<ITurnstileService> Turnstile { get; } = new();
     public Mock<IDockerCli> Docker { get; } = new();
 
-    /// <summary>Ostatni link weryfikacyjny wysłany na dany adres (zamiast prawdziwej skrzynki).</summary>
+    ///Ostatni link weryfikacyjny wysłany na dany adres (zamiast prawdziwej skrzynki).
     public ConcurrentDictionary<string, string> VerificationLinks { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Ostatni link do resetu hasła wysłany na dany adres.</summary>
+    ///Ostatni link do resetu hasła wysłany na dany adres.
     public ConcurrentDictionary<string, string> ResetLinks { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     static NaukaLinuxApiFactory()
@@ -154,7 +152,7 @@ public class NaukaLinuxApiFactory : WebApplicationFactory<Program>
             return true;
         });
 
-    /// <summary>Tworzy użytkownika bezpośrednio w bazie (z potwierdzonym mailem, chyba że podano inaczej).</summary>
+    /// Tworzy użytkownika bezpośrednio w bazie (z potwierdzonym mailem, chyba że podano inaczej).
     public async Task<User> CreateUserAsync(string role = "User", string password = DefaultPassword, bool emailVerified = true)
     {
         var name = $"{role.ToLowerInvariant()}_{Guid.NewGuid():N}"[..24];
@@ -176,7 +174,7 @@ public class NaukaLinuxApiFactory : WebApplicationFactory<Program>
         return user;
     }
 
-    /// <summary>Klient HTTP z nagłówkiem Authorization: Bearer &lt;JWT&gt; dla podanego użytkownika.</summary>
+    /// Klient HTTP z nagłówkiem Authorization: Bearer &lt;JWT&gt; dla podanego użytkownika.
     public HttpClient CreateClientFor(User user)
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });

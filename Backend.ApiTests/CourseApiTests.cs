@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.ApiTests;
 
-/// <summary>Pobieranie kursów, zapis na kurs, przesyłanie odpowiedzi, zapis postępów, kreator kursów.</summary>
+/* Pobieranie kursów, zapis na kurs, przesyłanie odpowiedzi, zapis postępów, kreator kursów. */
 public class CourseApiTests : IClassFixture<NaukaLinuxApiFactory>
 {
     private readonly NaukaLinuxApiFactory _factory;

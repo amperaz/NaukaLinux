@@ -10,7 +10,7 @@ using Moq;
 
 namespace Backend.ApiTests;
 
-/// <summary>Rejestracja, weryfikacja konta, logowanie (JWT), reset hasła, limit prób logowania.</summary>
+/// Rejestracja, weryfikacja konta, logowanie (JWT), reset hasła, limit prób logowania.
 public class AuthApiTests : IClassFixture<NaukaLinuxApiFactory>
 {
     private const string Password = NaukaLinuxApiFactory.DefaultPassword;

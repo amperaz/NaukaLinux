@@ -10,11 +10,9 @@ using Moq;
 
 namespace Backend.UnitTests;
 
-/// <summary>
 /// Cykl życia kontenerów Xubuntu: limit sesji, limity zasobów, limit czasu (60 min),
 /// start/stop/heartbeat oraz autoryzacja dostępu do pulpitu przez nginx.
 /// Docker jest zastąpiony atrapą (Moq) - testujemy decyzje kontrolera, nie silnik Docker.
-/// </summary>
 public class VirtualDesktopControllerTests
 {
     private const int UserId = 7;

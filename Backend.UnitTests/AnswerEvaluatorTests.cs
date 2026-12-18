@@ -3,7 +3,7 @@ using Backend.Service;
 
 namespace Backend.UnitTests;
 
-/// <summary>Logika oceniania odpowiedzi kursanta (AnswerEvaluator).</summary>
+/// Logika oceniania odpowiedzi kursanta (AnswerEvaluator)
 public class AnswerEvaluatorTests
 {
     private static LessonBlock Question(QuestionType type, params (int Id, string Text, bool IsCorrect)[] options) => new()
@@ -179,7 +179,7 @@ public class AnswerEvaluatorTests
         Assert.False(AnswerEvaluator.Evaluate(block, null, ""));
     }
 
-    // --- normalizacja tekstu (używana też w statystykach mentora) ---
+    // normalizacja tekstu (używana też w statystykach mentora)
 
     [Theory]
     [InlineData("  ls   -la  ", "ls -la")]

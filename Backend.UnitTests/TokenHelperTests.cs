@@ -2,7 +2,7 @@ using Backend.Service;
 
 namespace Backend.UnitTests;
 
-/// <summary>Jednorazowe tokeny do weryfikacji konta i resetu hasła (TokenHelper).</summary>
+/// Jednorazowe tokeny do weryfikacji konta i resetu hasła (TokenHelper).
 public class TokenHelperTests
 {
     [Fact]

@@ -2,7 +2,7 @@ using Backend.Service;
 
 namespace Backend.UnitTests;
 
-/// <summary>Pamięć aktywnych pulpitów - jeden kontener na użytkownika, zajętość slotów.</summary>
+/// Pamięć aktywnych pulpitów - jeden kontener na użytkownika, zajętość slotów.
 public class DesktopSessionStoreTests
 {
     internal static DesktopSession Session(

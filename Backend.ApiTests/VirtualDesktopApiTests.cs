@@ -9,11 +9,9 @@ using Moq;
 
 namespace Backend.ApiTests;
 
-/// <summary>
 /// Tworzenie i usuwanie kontenerów z Xubuntu przez API, limit jednoczesnych sesji (w testach 2),
 /// limit czasu sesji (60 min) i autoryzacja dostępu do pulpitu.
 /// Polecenia docker trafiają do atrapy - sprawdzamy, co backend każe Dockerowi zrobić.
-/// </summary>
 public class VirtualDesktopApiTests : IClassFixture<NaukaLinuxApiFactory>
 {
     private readonly NaukaLinuxApiFactory _factory;
@@ -53,7 +51,7 @@ public class VirtualDesktopApiTests : IClassFixture<NaukaLinuxApiFactory>
                 It.IsAny<CancellationToken>()),
             times);
 
-    /// <summary>Podmienia sesję użytkownika na taką, której minął limit czasu.</summary>
+    /// Podmienia sesję użytkownika na taką, której minął limit czasu.
     private void ExpireSessionOf(int userId)
     {
         Assert.True(_store.TryRemoveByUser(userId, out var session));
