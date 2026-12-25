@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import axios from 'axios';
 import SidebarLayout from '@/components/SidebarLayout.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import DeleteAccount from '@/components/DeleteAccount.vue';
 
 const router = useRouter();
 
@@ -67,7 +68,7 @@ const statisticsError = ref('');
 
 const isLoading = ref(true);
 const errorMessage = ref('');
-const activeTab = ref<'drafts' | 'published' | 'results' | 'feedbacks' | 'statistics'>('drafts');
+const activeTab = ref<'drafts' | 'published' | 'results' | 'feedbacks' | 'statistics' | 'settings'>('drafts');
 const isAdmin = localStorage.getItem('role')?.toLowerCase() === 'admin';
 
 const getConfig = () => {
@@ -156,7 +157,6 @@ const openStatistics = (courseId?: number) => {
     void loadStatistics(selectedCourseId);
   } else {
     statistics.value = null;
-    statisticsLoading.value = false;
     statisticsError.value = 'Nie masz jeszcze żadnego kursu do sprawdzenia.';
   }
 };
@@ -180,7 +180,6 @@ onMounted(() => {
       <h2 class="mt-2 font-bold">{{ isAdmin ? 'Zarządzanie kursami' : 'Panel mentora' }}</h2>
       <p class="text-sm text-silver">{{ isAdmin ? 'Administrator' : 'Mentor' }}</p>
     </template>
-
     <template #nav>
       <button type="button" class="side-link shrink-0" :class="{ 'side-link-active': activeTab === 'drafts' }" @click="activeTab = 'drafts'">
         Wersje robocze ({{ draftCourses.length }})
@@ -196,6 +195,9 @@ onMounted(() => {
       </button>
       <button type="button" class="side-link shrink-0" :class="{ 'side-link-active': activeTab === 'statistics' }" @click="openStatistics()">
         Statystyki
+      </button>
+      <button v-if="!isAdmin" type="button" class="side-link shrink-0" :class="{ 'side-link-active': activeTab === 'settings' }" @click="activeTab = 'settings'">
+        Ustawienia
       </button>
     </template>
 
@@ -479,6 +481,10 @@ onMounted(() => {
         </div>
       </div>
 
+      <!-- 6. Ustawienia -->
+      <div v-if="activeTab === 'settings' && !isAdmin">
+        <DeleteAccount :course-count="courses.length" />
+      </div>
     </div>
   </SidebarLayout>
 </template>

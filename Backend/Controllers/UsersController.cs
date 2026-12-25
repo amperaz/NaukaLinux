@@ -302,13 +302,15 @@ public class UsersController : ControllerBase
         if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
             return BadRequest("Nieprawidłowe hasło.");
 
-        var ownsCourses = await _context.Courses
-            .AnyAsync(course => course.MentorId == userId, cancellationToken);
+        var courseIds = await _context.Courses
+        .Where(course => course.MentorId == userId)
+        .Select(course => course.Id)
+        .ToListAsync(cancellationToken);
 
-        if (ownsCourses)
+        if (courseIds.Count > 0 && !request.DeleteCourses)
         {
-            return Conflict(
-                "Nie można usunąć konta mentora, który ma utworzone kursy. Usuń najpierw swoje kursy.");
+          return Conflict(
+          $"Masz utworzone kursy ({courseIds.Count}). Potwierdź, że chcesz je usunąć razem z kontem.");
         }
 
         var avatarUrl = user.AvatarUrl;
@@ -316,15 +318,21 @@ public class UsersController : ControllerBase
             ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
         var avatarsDirectory = Path.Combine(webRoot, "avatars");
 
-        var enrollments = await _context.CourseEnrollments
-            .Where(enrollment => enrollment.UserId == userId)
-            .ToListAsync(cancellationToken);
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
-        _context.CourseEnrollments.RemoveRange(enrollments);
+        // Zapisy i uwagi nie mają klucza obcego do kursu, więc baza sama ich nie skasuje
+        await _context.CourseEnrollments
+        .Where(e => e.UserId == userId || courseIds.Contains(e.CourseId))
+        .ExecuteDeleteAsync(cancellationToken);
+
+        await _context.Feedbacks
+        .Where(f => courseIds.Contains(f.CourseId))
+        .ExecuteDeleteAsync(cancellationToken);
+
+        // Kaskada usuwa kursy, lekcje, odpowiedzi, postępy, oceny i zgłoszenie na mentora
         _context.Users.Remove(user);
         await _context.SaveChangesAsync(cancellationToken);
-
-        DeletePreviousAvatar(avatarUrl, avatarsDirectory, string.Empty);
+        await transaction.CommitAsync(cancellationToken);
 
         return NoContent();
     }
