@@ -14,6 +14,9 @@ import SettingsView from '@/views/SettingsView.vue';
 import AdminView from '@/views/AdminView.vue';
 import BeAMentorView from '@/views/BeAMentorView.vue';
 import VerifyEmailView from '@/views/VerifyEmailView.vue';
+import AboutUsView from '@/views/AboutUsView.vue';
+import StatuteView from '@/views/StatuteView.vue';
+import PrivacyPolicyView from '@/views/PrivacyPolicyView.vue';
 import { getHomeRouteForRole } from '@/utils/roles';
 
 const routes: Array<RouteRecordRaw> = [
@@ -49,6 +52,21 @@ const routes: Array<RouteRecordRaw> = [
     path: "/verify-email",
     name: "verify-email",
     component: VerifyEmailView,
+  },
+  {
+    path: "/aboutus",
+    name: "about",
+    component: AboutUsView,
+  },
+  {
+    path: "/statute",
+    name: "statute",
+    component: StatuteView,
+  },
+  {
+    path: "/privacepolicy",
+    name: "privacypolicy",
+    component: PrivacyPolicyView,
   },
   {
     path: "/resend-verification",

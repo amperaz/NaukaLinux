@@ -77,10 +77,10 @@
           &copy; NaukaLinux 2026. Wszelkie prawa zastrzeżone.
         </div>
         <div class="flex flex-wrap justify-center gap-6 font-semibold">
-          <a href="#" class="nav-link">O nas</a>
-          <a href="mailto:naukalinux@int.pl" class="nav-link">Kontakt</a>
-          <a href="#" class="nav-link">Regulamin</a>
-          <a href="#" class="nav-link">Polityka prywatności</a>
+          <router-link to="/aboutus" class="hover:text-spicy-paprika transition-colors">O nas</router-link>
+          <router-link to="/aboutus#kontakt" class="hover:text-spicy-paprika transition-colors">Kontakt</router-link>
+          <router-link to="/statute" class="hover:text-spicy-paprika transition-colors">Regulamin</router-link>
+          <router-link to="/privacepolicy" class="hover:text-spicy-paprika transition-colors">Polityka Prywatności</router-link>
         </div>
       </div>
     </footer>
